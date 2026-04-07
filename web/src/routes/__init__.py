@@ -1,3 +1,4 @@
 from flask import Blueprint
 
 public_bp = Blueprint("public", __name__)
+auth_bp = Blueprint("auth", __name__, url_prefix="/auth")

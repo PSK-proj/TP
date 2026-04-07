@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from flask import Flask
 
+from auth_state import current_user
+from routes.auth import auth_bp
 from routes.public import public_bp
 from settings import load_settings
 
@@ -11,6 +13,12 @@ def create_app() -> Flask:
     app = Flask(__name__, template_folder="templates", static_folder="static")
     app.config["SECRET_KEY"] = settings.secret_key
     app.register_blueprint(public_bp)
+    app.register_blueprint(auth_bp)
+
+    @app.context_processor
+    def inject_user():
+        return {"current_user": current_user()}
+
     return app
 
 

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Profil{% endblock %}
+
+{% block body %}
+<div class="card" style="max-width: 620px;">
+    <h1>Profil</h1>
+    <div class="stats">
+        <div class="stat">
+            <h2>ID użytkownika</h2>
+            <p><strong>{{ user.id }}</strong></p>
+        </div>
+        <div class="stat">
+            <h2>Rola</h2>
+            <p><strong>{{ user.role }}</strong></p>
+        </div>
+    </div>
+    <div class="stat" style="margin-top: 10px;">
+        <h2>Email</h2>
+        <p><strong>{{ user.email }}</strong></p>
+    </div>
+</div>
+{% endblock %}
