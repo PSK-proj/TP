@@ -1,0 +1,64 @@
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    environment:
+      APP_HOST: ${APP_HOST:-0.0.0.0}
+      APP_PORT: 8080
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-local-env}
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-tp_lab}
+      DB_USER: ${DB_USER:-tp_user}
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      INTERNAL_MOCK_BASE_URL: ${INTERNAL_MOCK_BASE_URL:-http://internal-mock:9090}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - ./web/src:/app/src
+      - app_uploads:/app/uploads
+      - app_backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+      internal-mock:
+        condition: service_started
+    secrets:
+      - db_password
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tp_lab}
+      POSTGRES_USER: ${POSTGRES_USER:-tp_user}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tp_user} -d ${POSTGRES_DB:-tp_lab}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    secrets:
+      - db_password
+    restart: unless-stopped
+
+  internal-mock:
+    build:
+      context: ./internal-mock
+      dockerfile: Dockerfile
+    expose:
+      - "9090"
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  app_uploads:
+  app_backups:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt

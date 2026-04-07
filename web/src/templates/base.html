@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}TP Lab{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --card: #161b22;
+            --text: #e6edf3;
+            --muted: #9da7b3;
+            --accent: #2f81f7;
+            --ok: #3fb950;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: radial-gradient(circle at top, #172235 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 28px 16px 40px;
+        }
+        .card {
+            background: linear-gradient(180deg, #1c2430 0%, var(--card) 100%);
+            border: 1px solid #30363d;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(63, 185, 80, 0.16);
+            color: #a6f1b0;
+            font-size: 13px;
+            border: 1px solid rgba(63, 185, 80, 0.4);
+        }
+        h1, h2 { margin-top: 0; }
+        ul { margin: 0; padding-left: 18px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+        }
+        .stat {
+            background: #0f1520;
+            border: 1px solid #2a3240;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .muted { color: var(--muted); }
+        a { color: var(--accent); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% block body %}{% endblock %}
+    </div>
+</body>
+</html>
