@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Zgłoszenia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Twoje zgłoszenia</h1>
+    <p>
+        <a href="{{ url_for('tickets.create_ticket') }}">Dodaj zgłoszenie</a>
+    </p>
+    {% if tickets %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tytuł</th>
+                <th>Status</th>
+                <th>Utworzone</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td><a href="{{ url_for('tickets.ticket_details', ticket_id=ticket.id) }}">{{ ticket.id }}</a></td>
+                <td>{{ ticket.title }}</td>
+                <td>{{ ticket.status }}</td>
+                <td>{{ ticket.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Brak zgłoszeń.</p>
+    {% endif %}
+</div>
+{% endblock %}

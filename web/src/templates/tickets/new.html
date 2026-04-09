@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Nowe zgłoszenie{% endblock %}
+
+{% block body %}
+<div class="card" style="max-width: 700px;">
+    <h1>Nowe zgłoszenie</h1>
+    <form method="post" action="{{ url_for('tickets.create_ticket') }}">
+        <div class="form-row">
+            <label for="title">Tytuł</label>
+            <input id="title" name="title" type="text" value="{{ title }}" required>
+        </div>
+        <div class="form-row">
+            <label for="body">Treść</label>
+            <textarea id="body" name="body" required>{{ body }}</textarea>
+        </div>
+        <button class="btn" type="submit">Utwórz</button>
+    </form>
+</div>
+{% endblock %}

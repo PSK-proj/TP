@@ -110,6 +110,17 @@
             padding: 10px 12px;
             font-size: 14px;
         }
+        .form-row textarea {
+            width: 100%;
+            min-height: 110px;
+            border: 1px solid #30363d;
+            background: #0e141e;
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            resize: vertical;
+        }
         .btn {
             border: 1px solid #2a3240;
             background: #1b2738;
@@ -117,6 +128,20 @@
             border-radius: 10px;
             padding: 9px 13px;
             cursor: pointer;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th, .table td {
+            border-bottom: 1px solid #2a3240;
+            text-align: left;
+            padding: 8px 10px;
+            vertical-align: top;
+        }
+        .table th {
+            color: #b9c4cf;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -128,6 +153,7 @@
                 <a href="{{ url_for('public.home') }}">Start</a>
                 {% if current_user %}
                 <a href="{{ url_for('auth.profile') }}">Profil</a>
+                <a href="{{ url_for('tickets.list_tickets') }}">Zgłoszenia</a>
                 <a href="{{ url_for('auth.logout') }}">Wyloguj</a>
                 {% else %}
                 <a href="{{ url_for('auth.login') }}">Logowanie</a>

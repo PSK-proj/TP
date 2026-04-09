@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Zgłoszenie #{{ ticket.id }}{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Zgłoszenie #{{ ticket.id }}</h1>
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Właściciel</th>
+                <td>{{ ticket.owner_email }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>{{ ticket.status }}</td>
+            </tr>
+            <tr>
+                <th>Tytuł</th>
+                <td>{{ ticket.title }}</td>
+            </tr>
+            <tr>
+                <th>Treść</th>
+                <td>{{ ticket.body }}</td>
+            </tr>
+            <tr>
+                <th>Utworzone</th>
+                <td>{{ ticket.created_at }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Dodaj komentarz</h2>
+    <form method="post" action="{{ url_for('tickets.add_comment', ticket_id=ticket.id) }}">
+        <div class="form-row">
+            <label for="body">Komentarz</label>
+            <textarea id="body" name="body" required></textarea>
+        </div>
+        <button class="btn" type="submit">Dodaj</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Komentarze</h2>
+    {% if comments %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Autor</th>
+                <th>Treść</th>
+                <th>Data</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comment in comments %}
+            <tr>
+                <td>{{ comment.id }}</td>
+                <td>{{ comment.author_email }}</td>
+                <td>{{ comment.body | safe }}</td>
+                <td>{{ comment.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Brak komentarzy.</p>
+    {% endif %}
+</div>
+{% endblock %}
