@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Restore backup{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Restore backup</h1>
+    <form method="post" action="{{ url_for('backups.restore_backup') }}">
+        <div class="form-row">
+            <label for="backup_name">Nazwa backupu</label>
+            <input id="backup_name" name="backup_name" type="text" value="{{ backup_name }}" required>
+        </div>
+        <div class="form-row">
+            <label for="payload_b64">Payload Base64 (pickle)</label>
+            <textarea id="payload_b64" name="payload_b64" required>{{ payload_b64 }}</textarea>
+        </div>
+        <button class="btn" type="submit">Wykonaj restore</button>
+        <a href="{{ url_for('backups.backup_logs') }}">Historia restore</a>
+    </form>
+</div>
+
+{% if restored_type %}
+<div class="card">
+    <h2>Wynik deserializacji</h2>
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Typ obiektu</th>
+                <td>{{ restored_type }}</td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="stat" style="margin-top: 10px;">
+        <h2>Wartość</h2>
+        <pre>{{ restore_result }}</pre>
+    </div>
+</div>
+{% endif %}
+
+{% if restore_error %}
+<div class="card">
+    <h2>Błąd</h2>
+    <pre>{{ restore_error }}</pre>
+</div>
+{% endif %}
+{% endblock %}

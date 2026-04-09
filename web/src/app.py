@@ -4,6 +4,7 @@ from flask import Flask
 
 from auth_state import current_user
 from routes.auth import auth_bp
+from routes.backups import backups_bp
 from routes.integrations import integrations_bp
 from routes.imports import imports_bp
 from routes.public import public_bp
@@ -20,6 +21,7 @@ def create_app() -> Flask:
     app.register_blueprint(tickets_bp)
     app.register_blueprint(integrations_bp)
     app.register_blueprint(imports_bp)
+    app.register_blueprint(backups_bp)
 
     @app.context_processor
     def inject_user():

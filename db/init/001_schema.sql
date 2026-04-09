@@ -53,5 +53,6 @@ CREATE TABLE IF NOT EXISTS backup_jobs (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     filename VARCHAR(255) NOT NULL,
+    result TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );

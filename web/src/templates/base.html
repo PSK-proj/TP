@@ -163,6 +163,7 @@
                 <a href="{{ url_for('tickets.list_tickets') }}">Zgłoszenia</a>
                 <a href="{{ url_for('integrations.fetch_url') }}">Integracje</a>
                 <a href="{{ url_for('imports.import_xml') }}">Import XML</a>
+                <a href="{{ url_for('backups.restore_backup') }}">Restore</a>
                 <a href="{{ url_for('auth.logout') }}">Wyloguj</a>
                 {% else %}
                 <a href="{{ url_for('auth.login') }}">Logowanie</a>

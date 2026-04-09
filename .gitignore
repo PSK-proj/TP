@@ -24,6 +24,7 @@ tmp/
 output/
 
 # Docker volumes / local data
-db_data/
-uploads/
-backups/
+/db_data/
+/uploads/
+/backups/
+/secrets/db_password.txt
