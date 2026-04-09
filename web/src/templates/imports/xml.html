@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Import XML{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Import XML</h1>
+    <form method="post" action="{{ url_for('imports.import_xml') }}">
+        <div class="form-row">
+            <label for="xml_payload">Treść XML</label>
+            <textarea id="xml_payload" name="xml_payload" required>{{ xml_payload }}</textarea>
+        </div>
+        <button class="btn" type="submit">Przetwórz</button>
+        <a href="{{ url_for('imports.import_logs') }}">Historia importów</a>
+    </form>
+</div>
+
+{% if parsed %}
+<div class="card">
+    <h2>Wynik parsowania</h2>
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Root</th>
+                <td>{{ parsed.root_tag }}</td>
+            </tr>
+            <tr>
+                <th>Reporter</th>
+                <td>{{ parsed.reporter }}</td>
+            </tr>
+            <tr>
+                <th>Title</th>
+                <td>{{ parsed.title }}</td>
+            </tr>
+            <tr>
+                <th>Body</th>
+                <td>{{ parsed.body }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if result %}
+<div class="card">
+    <h2>Surowy wynik</h2>
+    <pre>{{ result }}</pre>
+</div>
+{% endif %}
+
+{% if parse_error %}
+<div class="card">
+    <h2>Błąd</h2>
+    <pre>{{ parse_error }}</pre>
+</div>
+{% endif %}
+{% endblock %}
