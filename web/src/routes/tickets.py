@@ -34,6 +34,43 @@ def list_tickets():
     return render_template("tickets/list.html", tickets=tickets)
 
 
+@tickets_bp.get("/search")
+@login_required
+def search_tickets():
+    user = current_user()
+    if not user:
+        return redirect(url_for("auth.login"))
+
+    q = request.args.get("q", "").strip()
+    tickets = []
+    if q:
+        raw_sql = (
+            "SELECT t.id, u.email, t.title, t.status, t.created_at "
+            "FROM tickets t JOIN users u ON u.id = t.owner_id "
+            f"WHERE t.owner_id = {user['id']} AND (t.title ILIKE '%{q}%' OR t.body ILIKE '%{q}%') "
+            "ORDER BY t.id DESC"
+        )
+        try:
+            with get_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(raw_sql)
+                    rows = cur.fetchall()
+            tickets = [
+                {
+                    "id": row[0],
+                    "owner_email": row[1],
+                    "title": row[2],
+                    "status": row[3],
+                    "created_at": row[4],
+                }
+                for row in rows
+            ]
+        except Exception:
+            flash("Błąd wykonania zapytania wyszukiwania.")
+
+    return render_template("tickets/search.html", q=q, tickets=tickets)
+
+
 @tickets_bp.route("/new", methods=["GET", "POST"])
 @login_required
 def create_ticket():

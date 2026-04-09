@@ -7,6 +7,8 @@
     <h1>Twoje zgłoszenia</h1>
     <p>
         <a href="{{ url_for('tickets.create_ticket') }}">Dodaj zgłoszenie</a>
+        |
+        <a href="{{ url_for('tickets.search_tickets') }}">Wyszukiwarka</a>
     </p>
     {% if tickets %}
     <table class="table">
