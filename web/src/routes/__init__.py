@@ -3,3 +3,4 @@ from flask import Blueprint
 public_bp = Blueprint("public", __name__)
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 tickets_bp = Blueprint("tickets", __name__, url_prefix="/tickets")
+integrations_bp = Blueprint("integrations", __name__, url_prefix="/integrations")

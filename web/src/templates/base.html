@@ -143,6 +143,13 @@
             color: #b9c4cf;
             font-weight: 600;
         }
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 13px;
+        }
     </style>
 </head>
 <body>
@@ -154,6 +161,7 @@
                 {% if current_user %}
                 <a href="{{ url_for('auth.profile') }}">Profil</a>
                 <a href="{{ url_for('tickets.list_tickets') }}">Zgłoszenia</a>
+                <a href="{{ url_for('integrations.fetch_url') }}">Integracje</a>
                 <a href="{{ url_for('auth.logout') }}">Wyloguj</a>
                 {% else %}
                 <a href="{{ url_for('auth.login') }}">Logowanie</a>
