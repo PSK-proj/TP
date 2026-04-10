@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Backup restore routes and restore history views."""
+
 import base64
 import pickle
 
@@ -13,6 +15,7 @@ from routes import backups_bp
 @backups_bp.route("/restore", methods=["GET", "POST"])
 @login_required
 def restore_backup():
+    """Restore backup object from Base64-encoded serialized payload."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))
@@ -71,6 +74,7 @@ def restore_backup():
 @backups_bp.get("/logs")
 @login_required
 def backup_logs():
+    """Render restore operation logs for current user."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))

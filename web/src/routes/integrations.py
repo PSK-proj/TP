@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Integration routes for fetching external URLs and showing logs."""
+
 import requests
 from flask import flash, redirect, render_template, request, url_for
 
@@ -11,6 +13,7 @@ from routes import integrations_bp
 @integrations_bp.route("/fetch", methods=["GET", "POST"])
 @login_required
 def fetch_url():
+    """Fetch target URL and store response snippet in integration logs."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))
@@ -63,6 +66,7 @@ def fetch_url():
 @integrations_bp.get("/logs")
 @login_required
 def integration_logs():
+    """Render list of saved integration fetch logs for current user."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))

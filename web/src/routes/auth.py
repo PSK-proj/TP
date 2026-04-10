@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Authentication and account management routes."""
+
 import psycopg
 from flask import flash, redirect, render_template, request, url_for
 
@@ -10,6 +12,7 @@ from routes import auth_bp
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
+    """Register a new user account and start session on success."""
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
@@ -38,6 +41,7 @@ def register():
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
+    """Authenticate user using email and password."""
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
@@ -62,12 +66,14 @@ def login():
 
 @auth_bp.get("/logout")
 def logout():
+    """Clear session and redirect to start page."""
     clear_login()
     return redirect(url_for("public.home"))
 
 
 @auth_bp.route("/reset", methods=["GET", "POST"])
 def reset():
+    """Generate and persist password reset token."""
     token = ""
     email = ""
     if request.method == "POST":
@@ -91,6 +97,7 @@ def reset():
 
 @auth_bp.route("/reset/confirm", methods=["GET", "POST"])
 def reset_confirm():
+    """Set a new password using email and reset token."""
     email = request.args.get("email", "").strip().lower()
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
@@ -126,6 +133,7 @@ def reset_confirm():
 @auth_bp.get("/profile")
 @login_required
 def profile():
+    """Render profile page for authenticated user."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""XML import routes and import history views."""
+
 from flask import flash, redirect, render_template, request, url_for
 from lxml import etree
 
@@ -11,6 +13,7 @@ from routes import imports_bp
 @imports_bp.route("/xml", methods=["GET", "POST"])
 @login_required
 def import_xml():
+    """Parse user XML payload and persist import result."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))
@@ -78,6 +81,7 @@ def import_xml():
 @imports_bp.get("/logs")
 @login_required
 def import_logs():
+    """Render import history for current user."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))

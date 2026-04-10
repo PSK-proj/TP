@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Factory and bootstrap for the TP Lab Flask application."""
+
 from flask import Flask
 
 from auth_state import current_user
@@ -13,6 +15,7 @@ from settings import load_settings
 
 
 def create_app() -> Flask:
+    """Create and configure the Flask application instance."""
     settings = load_settings()
     app = Flask(__name__, template_folder="templates", static_folder="static")
     app.config["SECRET_KEY"] = settings.secret_key
@@ -25,6 +28,7 @@ def create_app() -> Flask:
 
     @app.context_processor
     def inject_user():
+        """Expose current user context to all templates."""
         return {"current_user": current_user()}
 
     return app

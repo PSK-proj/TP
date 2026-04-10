@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Ticket and comment routes for the helpdesk module."""
+
 from flask import flash, redirect, render_template, request, url_for
 
 from auth_state import current_user, login_required
@@ -10,6 +12,7 @@ from routes import tickets_bp
 @tickets_bp.get("/")
 @login_required
 def list_tickets():
+    """List tickets owned by current user."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))
@@ -37,6 +40,7 @@ def list_tickets():
 @tickets_bp.get("/search")
 @login_required
 def search_tickets():
+    """Search tickets by free-text query."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))
@@ -74,6 +78,7 @@ def search_tickets():
 @tickets_bp.route("/new", methods=["GET", "POST"])
 @login_required
 def create_ticket():
+    """Create a new ticket for current user."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))
@@ -106,6 +111,7 @@ def create_ticket():
 @tickets_bp.get("/<int:ticket_id>")
 @login_required
 def ticket_details(ticket_id: int):
+    """Show ticket details and related comments."""
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -158,6 +164,7 @@ def ticket_details(ticket_id: int):
 @tickets_bp.post("/<int:ticket_id>/comments")
 @login_required
 def add_comment(ticket_id: int):
+    """Add a new comment to selected ticket."""
     user = current_user()
     if not user:
         return redirect(url_for("auth.login"))

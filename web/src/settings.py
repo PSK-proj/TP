@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Runtime configuration loading for the web application."""
+
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -8,6 +10,8 @@ from urllib.parse import quote_plus
 
 @dataclass(frozen=True)
 class Settings:
+    """Immutable runtime settings used by the application."""
+
     app_host: str
     app_port: int
     secret_key: str
@@ -16,6 +20,7 @@ class Settings:
 
 
 def _read_secret(path: str) -> str:
+    """Read and trim secret value from file path."""
     if not path:
         return ""
     secret_path = Path(path)
@@ -25,6 +30,7 @@ def _read_secret(path: str) -> str:
 
 
 def _build_database_url() -> str:
+    """Build database URL from explicit URL or DB_* environment variables."""
     explicit_url = os.getenv("DATABASE_URL", "").strip()
     if explicit_url:
         return explicit_url
@@ -45,6 +51,7 @@ def _build_database_url() -> str:
 
 
 def load_settings() -> Settings:
+    """Load all runtime settings from environment variables."""
     return Settings(
         app_host=os.getenv("APP_HOST", "0.0.0.0"),
         app_port=int(os.getenv("APP_PORT", "8080")),
