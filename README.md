@@ -23,6 +23,28 @@ Aplikacja będzie dostępna pod adresem `http://localhost:8080`.
 bash scripts/dev-up.sh --build
 ```
 
+## Konta testowe (seed)
+
+| Rola | Email | Hasło |
+|---|---|---|
+| `admin` | `admin@tplab.local` | `admin1234` |
+| `support` | `support@tplab.local` | `support1234` |
+| `user` | `user1@tplab.local` | `user1234` |
+| `user` | `user2@tplab.local` | `user2234` |
+
+## Podatności
+
+| ID | Podatność |
+|---|---|
+| V1 | SQL Injection (SQLi) |
+| V2 | Stored XSS |
+| V3 | Insecure Direct Object Reference (IDOR) |
+| V4 | Broken Authentication |
+| V5 | Server-Side Request Forgery (SSRF) |
+| V6 | XML External Entity (XXE) |
+| V7 | Insecure Deserialization |
+| V8 | Brak rate limiting |
+
 ## Zatrzymanie środowiska
 
 ### Windows (PowerShell)
