@@ -22,7 +22,10 @@ def test_list_tickets_success(client, login_session, set_current_user, set_conne
     set_current_user(tickets_routes, {"id": 3, "email": "u@tp", "role": "user"})
     set_connection(
         tickets_routes,
-        [{"contains": "FROM tickets", "fetchall": [(5, "Ticket A", "open", "2026-04-09")]}],
+        [
+            {"contains": "COUNT(*)", "fetchone": (1,)},
+            {"contains": "FROM tickets t", "fetchall": [(5, "owner@tp.local", "Ticket A", "open", "2026-04-09")]},
+        ],
     )
     response = client.get("/tickets/")
     text = response.get_data(as_text=True)
@@ -75,6 +78,7 @@ def test_create_ticket_get(client, login_session, set_current_user):
     response = client.get("/tickets/new")
     assert response.status_code == 200
     assert "Nowe zgłoszenie" in response.get_data(as_text=True)
+    assert "Log XML (opcjonalnie)" in response.get_data(as_text=True)
 
 
 def test_create_ticket_rejects_empty_fields(client, login_session, set_current_user):
@@ -102,8 +106,43 @@ def test_create_ticket_success(client, login_session, set_current_user, set_conn
     assert conn.commit_count == 1
 
 
-def test_ticket_details_not_found(client, login_session, set_connection):
+def test_create_ticket_success_from_xml_payload(client, login_session, set_current_user, set_connection):
     login_session(client, user_id=3)
+    set_current_user(tickets_routes, {"id": 3, "email": "u@tp", "role": "user"})
+    conn = set_connection(
+        tickets_routes,
+        [
+            {"contains": "INSERT INTO tickets", "fetchone": (91,)},
+            {"contains": "INSERT INTO ticket_status_history"},
+            {"contains": "INSERT INTO import_jobs"},
+        ],
+    )
+    payload = "<ticket><reporter>sensor</reporter><title>XML Title</title><body>XML Body</body><status>open</status></ticket>"
+    response = client.post(
+        "/tickets/new",
+        data={"title": "", "body": "", "xml_payload": payload},
+        follow_redirects=False,
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/tickets/91")
+    assert conn.commit_count == 1
+
+
+def test_create_ticket_rejects_invalid_xml_payload(client, login_session, set_current_user):
+    login_session(client, user_id=3)
+    set_current_user(tickets_routes, {"id": 3, "email": "u@tp", "role": "user"})
+    response = client.post(
+        "/tickets/new",
+        data={"title": "A", "body": "B", "xml_payload": "<ticket>"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert "Błąd parsowania XML:" in response.get_data(as_text=True)
+
+
+def test_ticket_details_not_found(client, login_session, set_current_user, set_connection):
+    login_session(client, user_id=3)
+    set_current_user(tickets_routes, {"id": 3, "email": "u@tp", "role": "user"})
     set_connection(
         tickets_routes,
         [{"contains": "FROM tickets t", "fetchone": None}],
@@ -113,8 +152,9 @@ def test_ticket_details_not_found(client, login_session, set_connection):
     assert response.headers["Location"].endswith("/tickets/")
 
 
-def test_ticket_details_success(client, login_session, set_connection):
+def test_ticket_details_success(client, login_session, set_current_user, set_connection):
     login_session(client, user_id=3)
+    set_current_user(tickets_routes, {"id": 3, "email": "support@tp.local", "role": "support"})
     set_connection(
         tickets_routes,
         [
@@ -126,6 +166,10 @@ def test_ticket_details_success(client, login_session, set_connection):
                 "contains": "FROM comments c",
                 "fetchall": [(1, "<b>hello</b>", "2026-04-09", "a@tp.local")],
             },
+            {
+                "contains": "FROM ticket_status_history h",
+                "fetchall": [(1, "open", "in_progress", "note", "2026-04-09", "support@tp.local")],
+            },
         ],
     )
     response = client.get("/tickets/5")
@@ -133,6 +177,7 @@ def test_ticket_details_success(client, login_session, set_connection):
     assert response.status_code == 200
     assert "Title X" in text
     assert "<b>hello</b>" in text
+    assert "Historia statusu" in text
 
 
 def test_add_comment_redirects_when_current_user_missing(client, login_session, set_current_user):
@@ -177,3 +222,43 @@ def test_add_comment_success(client, login_session, set_current_user, set_connec
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/tickets/1")
     assert conn.commit_count == 1
+
+
+def test_update_ticket_status_support_success(client, login_session, set_current_user, set_connection):
+    login_session(client, user_id=2)
+    set_current_user(tickets_routes, {"id": 2, "email": "support@tp.local", "role": "support"})
+    conn = set_connection(
+        tickets_routes,
+        [
+            {"contains": "SELECT status FROM tickets", "fetchone": ("open",)},
+            {"contains": "UPDATE tickets SET status"},
+            {"contains": "INSERT INTO ticket_status_history", "fetchone": (71,)},
+            {"contains": "INSERT INTO audit_logs"},
+        ],
+    )
+    response = client.post(
+        "/tickets/10/status",
+        data={"new_status": "in_progress", "note": "w toku"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/tickets/10")
+    assert conn.commit_count == 1
+
+
+def test_update_ticket_status_support_rejects_invalid_transition(client, login_session, set_current_user, set_connection):
+    login_session(client, user_id=2)
+    set_current_user(tickets_routes, {"id": 2, "email": "support@tp.local", "role": "support"})
+    set_connection(
+        tickets_routes,
+        [
+            {"contains": "SELECT status FROM tickets", "fetchone": ("open",)},
+        ],
+    )
+    response = client.post(
+        "/tickets/10/status",
+        data={"new_status": "resolved"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/tickets/10")

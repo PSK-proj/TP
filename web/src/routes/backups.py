@@ -5,20 +5,21 @@ from __future__ import annotations
 import base64
 import pickle
 
-from flask import flash, redirect, render_template, request, url_for
+from flask import flash, render_template, request
 
-from auth_state import current_user, login_required
+from audit_log import log_admin_action
+from auth_state import current_user, role_required
 from db import get_connection
 from routes import backups_bp
 
 
 @backups_bp.route("/restore", methods=["GET", "POST"])
-@login_required
+@role_required("admin")
 def restore_backup():
     """Restore backup object from Base64-encoded serialized payload."""
     user = current_user()
     if not user:
-        return redirect(url_for("auth.login"))
+        raise RuntimeError("Missing authenticated user context.")
 
     backup_name = ""
     payload_b64 = ""
@@ -56,8 +57,18 @@ def restore_backup():
                     """
                     INSERT INTO backup_jobs (user_id, filename, result)
                     VALUES (%s, %s, %s)
+                    RETURNING id
                     """,
                     (user["id"], backup_name[:255], log_result),
+                )
+                backup_log_id = cur.fetchone()[0]
+                log_admin_action(
+                    cur,
+                    actor_id=user["id"],
+                    action="backup.restore",
+                    target_type="backup_job",
+                    target_id=backup_log_id,
+                    details=f"filename={backup_name[:255]}\n{log_result}",
                 )
             conn.commit()
 
@@ -72,12 +83,12 @@ def restore_backup():
 
 
 @backups_bp.get("/logs")
-@login_required
+@role_required("admin")
 def backup_logs():
     """Render restore operation logs for current user."""
     user = current_user()
     if not user:
-        return redirect(url_for("auth.login"))
+        raise RuntimeError("Missing authenticated user context.")
 
     with get_connection() as conn:
         with conn.cursor() as cur:

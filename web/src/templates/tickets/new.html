@@ -3,7 +3,7 @@
 {% block title %}Nowe zgłoszenie{% endblock %}
 
 {% block body %}
-<div class="card" style="max-width: 700px;">
+<div class="card card-centered" style="max-width: 700px;">
     <h1>Nowe zgłoszenie</h1>
     <form method="post" action="{{ url_for('tickets.create_ticket') }}">
         <div class="form-row">
@@ -13,6 +13,13 @@
         <div class="form-row">
             <label for="body">Treść</label>
             <textarea id="body" name="body" required>{{ body }}</textarea>
+        </div>
+        <div class="form-row">
+            <label for="xml_payload">Log XML (opcjonalnie)</label>
+            <textarea id="xml_payload" name="xml_payload">{{ xml_payload }}</textarea>
+            <p class="muted" style="margin: 6px 0 0;">
+                Możesz dodać diagnostyczny log XML lub przejrzeć <a href="{{ url_for('imports.import_logs') }}">historię importów XML</a>.
+            </p>
         </div>
         <button class="btn" type="submit">Utwórz</button>
     </form>

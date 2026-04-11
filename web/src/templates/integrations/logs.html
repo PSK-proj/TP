@@ -6,6 +6,16 @@
 <div class="card">
     <h1>Logi integracji</h1>
     <p><a href="{{ url_for('integrations.fetch_url') }}">Powrót do pobierania URL</a></p>
+    <form method="get" action="{{ url_for('integrations.integration_logs') }}">
+        <div class="form-row">
+            <label for="url">Filtr URL</label>
+            <input id="url" name="url" type="text" value="{{ url_filter }}">
+        </div>
+        <button class="btn" type="submit">Filtruj</button>
+    </form>
+</div>
+
+<div class="card">
     {% if logs %}
     <table class="table">
         <thead>
@@ -30,5 +40,17 @@
     {% else %}
     <p class="muted">Brak logów.</p>
     {% endif %}
+</div>
+
+<div class="card">
+    <p>
+        {% if has_prev %}
+        <a href="{{ url_for('integrations.integration_logs', page=page-1, url=url_filter) }}">Poprzednia strona</a>
+        {% endif %}
+        {% if has_prev and has_next %}|{% endif %}
+        {% if has_next %}
+        <a href="{{ url_for('integrations.integration_logs', page=page+1, url=url_filter) }}">Następna strona</a>
+        {% endif %}
+    </p>
 </div>
 {% endblock %}

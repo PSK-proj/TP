@@ -31,6 +31,27 @@
     </table>
 </div>
 
+{% if can_change_status %}
+<div class="card">
+    <h2>Zmiana statusu</h2>
+    <form method="post" action="{{ url_for('tickets.update_ticket_status', ticket_id=ticket.id) }}">
+        <div class="form-row">
+            <label for="new_status">Nowy status</label>
+            <select id="new_status" name="new_status">
+                {% for status in allowed_statuses %}
+                <option value="{{ status }}" {% if status == ticket.status %}selected{% endif %}>{{ status }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="note">Opis zmiany (opcjonalnie)</label>
+            <textarea id="note" name="note"></textarea>
+        </div>
+        <button class="btn" type="submit">Zapisz status</button>
+    </form>
+</div>
+{% endif %}
+
 <div class="card">
     <h2>Dodaj komentarz</h2>
     <form method="post" action="{{ url_for('tickets.add_comment', ticket_id=ticket.id) }}">
@@ -67,6 +88,36 @@
     </table>
     {% else %}
     <p class="muted">Brak komentarzy.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Historia statusu</h2>
+    {% if status_history %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Zmiana</th>
+                <th>Wykonał</th>
+                <th>Opis</th>
+                <th>Data</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in status_history %}
+            <tr>
+                <td>{{ entry.id }}</td>
+                <td>{{ entry.old_status if entry.old_status else 'none' }} -> {{ entry.new_status }}</td>
+                <td>{{ entry.changed_by }}</td>
+                <td>{{ entry.note }}</td>
+                <td>{{ entry.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Brak historii statusu.</p>
     {% endif %}
 </div>
 {% endblock %}

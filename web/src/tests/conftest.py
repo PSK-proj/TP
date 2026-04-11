@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import app as app_module
+import auth_state
 from tests.helpers import ScriptedConnection, make_get_connection
 
 
@@ -50,6 +51,7 @@ def set_connection(monkeypatch):
 @pytest.fixture
 def set_current_user(monkeypatch):
     def _set(module, user):
-        monkeypatch.setattr(module, "current_user", lambda: user)
+        monkeypatch.setattr(module, "current_user", lambda: user, raising=False)
+        monkeypatch.setattr(auth_state, "current_user", lambda: user)
 
     return _set

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Logi restore{% endblock %}
+{% block title %}Logi przywracania{% endblock %}
 
 {% block body %}
 <div class="card">
-    <h1>Logi restore</h1>
-    <p><a href="{{ url_for('backups.restore_backup') }}">Powrót do restore</a></p>
+    <h1>Logi przywracania</h1>
+    <p><a href="{{ url_for('backups.restore_backup') }}">Powrót do przywracania</a></p>
     {% if logs %}
     <table class="table">
         <thead>

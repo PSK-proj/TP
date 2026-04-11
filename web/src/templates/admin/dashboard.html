@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Panel administratora{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Panel administratora</h1>
+    <p>
+        <a href="{{ url_for('integrations.fetch_url') }}">Integracje</a>
+        |
+        <a href="{{ url_for('backups.restore_backup') }}">Przywracanie kopii</a>
+        |
+        <a href="{{ url_for('admin.audit_logs') }}">Centralny audit log</a>
+    </p>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <h2>Zgłoszenia open</h2>
+        <p><strong>{{ open_count }}</strong></p>
+    </div>
+    <div class="stat">
+        <h2>Zgłoszenia in_progress</h2>
+        <p><strong>{{ in_progress_count }}</strong></p>
+    </div>
+    <div class="stat">
+        <h2>Zgłoszenia resolved</h2>
+        <p><strong>{{ resolved_count }}</strong></p>
+    </div>
+    <div class="stat">
+        <h2>Logi integracji</h2>
+        <p><strong>{{ integration_count }}</strong></p>
+    </div>
+    <div class="stat">
+        <h2>Logi przywracania</h2>
+        <p><strong>{{ backup_count }}</strong></p>
+    </div>
+    <div class="stat">
+        <h2>Audit log</h2>
+        <p><strong>{{ audit_count }}</strong></p>
+    </div>
+</div>
+{% endblock %}

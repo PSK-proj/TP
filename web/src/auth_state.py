@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import wraps
 from typing import Any, Callable
 
-from flask import redirect, session, url_for
+from flask import flash, redirect, session, url_for
 
 from db import get_connection
 
@@ -46,3 +46,23 @@ def login_required(view: Callable[..., Any]) -> Callable[..., Any]:
         return view(*args, **kwargs)
 
     return wrapped
+
+
+def role_required(*allowed_roles: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Protect routes that require one of selected roles."""
+    def decorator(view: Callable[..., Any]) -> Callable[..., Any]:
+        @wraps(view)
+        def wrapped(*args: Any, **kwargs: Any) -> Any:
+            if not session.get("user_id"):
+                return redirect(url_for("auth.login"))
+            user = current_user()
+            if not user:
+                return redirect(url_for("auth.login"))
+            if user.get("role") not in allowed_roles:
+                flash("Brak uprawnień do tej sekcji.")
+                return redirect(url_for("auth.profile"))
+            return view(*args, **kwargs)
+
+        return wrapped
+
+    return decorator

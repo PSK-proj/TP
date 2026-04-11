@@ -90,9 +90,9 @@ $actualTickets = Get-SqlLines -Query "SELECT id,owner_id FROM tickets ORDER BY i
 Assert-ExactLines -Actual $actualTickets -Expected $expectedTickets -Label "tickets"
 
 $expectedZeros = @(
-    "0|0|0|0"
+    "0|0|0|0|0|0"
 )
-$actualZeros = Get-SqlLines -Query "SELECT (SELECT COUNT(*) FROM comments),(SELECT COUNT(*) FROM integration_logs),(SELECT COUNT(*) FROM import_jobs),(SELECT COUNT(*) FROM backup_jobs);"
+$actualZeros = Get-SqlLines -Query "SELECT (SELECT COUNT(*) FROM comments),(SELECT COUNT(*) FROM integration_logs),(SELECT COUNT(*) FROM import_jobs),(SELECT COUNT(*) FROM backup_jobs),(SELECT COUNT(*) FROM ticket_status_history),(SELECT COUNT(*) FROM audit_logs);"
 Assert-ExactLines -Actual $actualZeros -Expected $expectedZeros -Label "volatile_tables"
 
 Write-Host "Reset completed. Environment state is deterministic."

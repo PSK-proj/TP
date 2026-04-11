@@ -4,17 +4,46 @@
 
 {% block body %}
 <div class="card">
-    <h1>Twoje zgłoszenia</h1>
+    <h1>
+        {% if user.role == 'user' %}
+        Twoje zgłoszenia
+        {% else %}
+        Panel zgłoszeń
+        {% endif %}
+    </h1>
     <p>
         <a href="{{ url_for('tickets.create_ticket') }}">Dodaj zgłoszenie</a>
         |
         <a href="{{ url_for('tickets.search_tickets') }}">Wyszukiwarka</a>
+        |
+        <a href="{{ url_for('imports.import_logs') }}">Historia importów XML</a>
     </p>
+</div>
+
+<div class="card">
+    <form method="get" action="{{ url_for('tickets.list_tickets') }}">
+        <div class="form-row">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="" {% if not status_filter %}selected{% endif %}>Wszystkie</option>
+                <option value="open" {% if status_filter == 'open' %}selected{% endif %}>open</option>
+                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>in_progress</option>
+                <option value="resolved" {% if status_filter == 'resolved' %}selected{% endif %}>resolved</option>
+            </select>
+        </div>
+        <button class="btn" type="submit">Filtruj</button>
+    </form>
+</div>
+
+<div class="card">
     {% if tickets %}
     <table class="table">
         <thead>
             <tr>
                 <th>ID</th>
+                {% if user.role != 'user' %}
+                <th>Właściciel</th>
+                {% endif %}
                 <th>Tytuł</th>
                 <th>Status</th>
                 <th>Utworzone</th>
@@ -24,6 +53,9 @@
             {% for ticket in tickets %}
             <tr>
                 <td><a href="{{ url_for('tickets.ticket_details', ticket_id=ticket.id) }}">{{ ticket.id }}</a></td>
+                {% if user.role != 'user' %}
+                <td>{{ ticket.owner_email }}</td>
+                {% endif %}
                 <td>{{ ticket.title }}</td>
                 <td>{{ ticket.status }}</td>
                 <td>{{ ticket.created_at }}</td>
@@ -35,4 +67,18 @@
     <p class="muted">Brak zgłoszeń.</p>
     {% endif %}
 </div>
+
+{% if has_prev or has_next %}
+<div class="card">
+    <p>
+        {% if has_prev %}
+        <a href="{{ url_for('tickets.list_tickets', page=page-1, status=status_filter) }}">Poprzednia strona</a>
+        {% endif %}
+        {% if has_prev and has_next %}|{% endif %}
+        {% if has_next %}
+        <a href="{{ url_for('tickets.list_tickets', page=page+1, status=status_filter) }}">Następna strona</a>
+        {% endif %}
+    </p>
+</div>
+{% endif %}
 {% endblock %}

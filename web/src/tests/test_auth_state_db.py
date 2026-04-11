@@ -74,6 +74,54 @@ def test_login_required_calls_view_with_session():
         assert protected() == "ok"
 
 
+def test_role_required_redirects_without_session():
+    app = Flask(__name__)
+    app.secret_key = "test"
+    app.add_url_rule("/auth/login", "auth.login", lambda: "login")
+
+    @auth_state.role_required("admin")
+    def protected():
+        return "ok"
+
+    with app.test_request_context("/secure"):
+        response = protected()
+        assert response.status_code == 302
+        assert response.headers["Location"].endswith("/auth/login")
+
+
+def test_role_required_redirects_for_wrong_role(monkeypatch):
+    app = Flask(__name__)
+    app.secret_key = "test"
+    app.add_url_rule("/auth/login", "auth.login", lambda: "login")
+    app.add_url_rule("/auth/profile", "auth.profile", lambda: "profile")
+    monkeypatch.setattr(auth_state, "current_user", lambda: {"id": 1, "email": "u@tp", "role": "user"})
+
+    @auth_state.role_required("admin")
+    def protected():
+        return "ok"
+
+    with app.test_request_context("/secure"):
+        session["user_id"] = 1
+        response = protected()
+        assert response.status_code == 302
+        assert response.headers["Location"].endswith("/auth/profile")
+
+
+def test_role_required_allows_matching_role(monkeypatch):
+    app = Flask(__name__)
+    app.secret_key = "test"
+    app.add_url_rule("/auth/login", "auth.login", lambda: "login")
+    monkeypatch.setattr(auth_state, "current_user", lambda: {"id": 1, "email": "a@tp", "role": "admin"})
+
+    @auth_state.role_required("admin")
+    def protected():
+        return "ok"
+
+    with app.test_request_context("/secure"):
+        session["user_id"] = 1
+        assert protected() == "ok"
+
+
 def test_db_get_connection_closes_connection(monkeypatch):
     class DummyConnection:
         def __init__(self):

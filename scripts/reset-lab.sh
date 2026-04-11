@@ -78,8 +78,8 @@ expected_tickets=$'1|3\n2|3\n3|4'
 actual_tickets="$(get_sql_lines "SELECT id,owner_id FROM tickets ORDER BY id;")"
 assert_exact_lines "$actual_tickets" "$expected_tickets" "tickets"
 
-expected_zeros='0|0|0|0'
-actual_zeros="$(get_sql_lines "SELECT (SELECT COUNT(*) FROM comments),(SELECT COUNT(*) FROM integration_logs),(SELECT COUNT(*) FROM import_jobs),(SELECT COUNT(*) FROM backup_jobs);")"
+expected_zeros='0|0|0|0|0|0'
+actual_zeros="$(get_sql_lines "SELECT (SELECT COUNT(*) FROM comments),(SELECT COUNT(*) FROM integration_logs),(SELECT COUNT(*) FROM import_jobs),(SELECT COUNT(*) FROM backup_jobs),(SELECT COUNT(*) FROM ticket_status_history),(SELECT COUNT(*) FROM audit_logs);")"
 assert_exact_lines "$actual_zeros" "$expected_zeros" "volatile_tables"
 
 echo "Reset completed. Environment state is deterministic."

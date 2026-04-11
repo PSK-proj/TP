@@ -5,6 +5,7 @@ from __future__ import annotations
 from flask import Flask
 
 from auth_state import current_user
+from routes.admin import admin_bp
 from routes.auth import auth_bp
 from routes.backups import backups_bp
 from routes.integrations import integrations_bp
@@ -25,6 +26,7 @@ def create_app() -> Flask:
     app.register_blueprint(integrations_bp)
     app.register_blueprint(imports_bp)
     app.register_blueprint(backups_bp)
+    app.register_blueprint(admin_bp)
 
     @app.context_processor
     def inject_user():
