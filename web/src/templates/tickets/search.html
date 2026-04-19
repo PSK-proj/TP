@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Wyszukiwanie zgłoszeń{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Wyszukiwanie zgłoszeń</h1>
+    <form method="get" action="{{ url_for('tickets.search_tickets') }}">
+        <div class="form-row">
+            <label for="q">Fraza</label>
+            <input id="q" name="q" type="text" value="{{ q }}">
+        </div>
+        <button class="btn" type="submit">Szukaj</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Wyniki</h2>
+    {% if tickets %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Właściciel</th>
+                <th>Tytuł</th>
+                <th>Status</th>
+                <th>Utworzone</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td><a href="{{ url_for('tickets.ticket_details', ticket_id=ticket.id) }}">{{ ticket.id }}</a></td>
+                <td>{{ ticket.owner_email }}</td>
+                <td>{{ ticket.title }}</td>
+                <td>{{ ticket.status }}</td>
+                <td>{{ ticket.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Brak wyników.</p>
+    {% endif %}
+</div>
+{% endblock %}

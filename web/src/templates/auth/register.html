@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Rejestracja{% endblock %}
+
+{% block body %}
+<div class="card card-centered" style="max-width: 520px;">
+    <h1>Rejestracja</h1>
+    <form method="post" action="{{ url_for('auth.register') }}">
+        <div class="form-row">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" value="{{ email }}" required>
+        </div>
+        <div class="form-row">
+            <label for="password">Hasło</label>
+            <input id="password" name="password" type="password" required>
+        </div>
+        <button class="btn" type="submit">Załóż konto</button>
+    </form>
+    <p class="muted" style="margin-top: 14px;">
+        Masz już konto? <a href="{{ url_for('auth.login') }}">Logowanie</a>
+    </p>
+</div>
+{% endblock %}

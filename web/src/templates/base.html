@@ -26,12 +26,51 @@
             margin: 0 auto;
             padding: 28px 16px 40px;
         }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            text-decoration: none;
+            border: 1px solid #2a3240;
+            background: #0f1520;
+            color: var(--text);
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 14px;
+        }
         .card {
             background: linear-gradient(180deg, #1c2430 0%, var(--card) 100%);
             border: 1px solid #30363d;
             border-radius: 14px;
             padding: 18px;
             margin-bottom: 16px;
+        }
+        .card-centered {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .flash {
+            border: 1px solid #2a3240;
+            background: #0f1520;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            color: #d2dae3;
         }
         .pill {
             display: inline-block;
@@ -57,10 +96,97 @@
         }
         .muted { color: var(--muted); }
         a { color: var(--accent); }
+        .form-row {
+            margin-bottom: 12px;
+        }
+        .form-row label {
+            display: block;
+            margin-bottom: 5px;
+            color: #cfd6df;
+            font-size: 14px;
+        }
+        .form-row input {
+            width: 100%;
+            border: 1px solid #30363d;
+            background: #0e141e;
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+        .form-row select {
+            width: 100%;
+            border: 1px solid #30363d;
+            background: #0e141e;
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+        .form-row textarea {
+            width: 100%;
+            min-height: 110px;
+            border: 1px solid #30363d;
+            background: #0e141e;
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        .btn {
+            border: 1px solid #2a3240;
+            background: #1b2738;
+            color: #d8e1eb;
+            border-radius: 10px;
+            padding: 9px 13px;
+            cursor: pointer;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th, .table td {
+            border-bottom: 1px solid #2a3240;
+            text-align: left;
+            padding: 8px 10px;
+            vertical-align: top;
+        }
+        .table th {
+            color: #b9c4cf;
+            font-weight: 600;
+        }
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 13px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
+        <div class="topbar">
+            <div class="brand">TP Lab</div>
+            <div class="nav">
+                <a href="{{ url_for('public.home') }}">Start</a>
+                {% if current_user %}
+                <a href="{{ url_for('tickets.list_tickets') }}">Panel użytkownika</a>
+                <a href="{{ url_for('auth.profile') }}">Profil</a>
+                {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}">Panel administratora</a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}">Wyloguj</a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}">Logowanie</a>
+                <a href="{{ url_for('auth.register') }}">Rejestracja</a>
+                {% endif %}
+            </div>
+        </div>
+        {% for message in get_flashed_messages() %}
+        <div class="flash">{{ message }}</div>
+        {% endfor %}
         {% block body %}{% endblock %}
     </div>
 </body>

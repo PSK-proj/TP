@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Reset hasła{% endblock %}
+
+{% block body %}
+<div class="card card-centered" style="max-width: 520px;">
+    <h1>Reset hasła</h1>
+    <form method="post" action="{{ url_for('auth.reset') }}">
+        <div class="form-row">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" value="{{ email }}" required>
+        </div>
+        <button class="btn" type="submit">Generuj token</button>
+    </form>
+    <p class="muted" style="margin-top: 14px;">
+        Ustawienie nowego hasła: <a href="{{ url_for('auth.reset_confirm') }}">formularz resetu</a>
+    </p>
+    {% if token %}
+    <div class="stat" style="margin-top: 14px;">
+        <h2>Wygenerowany token</h2>
+        <p><strong>{{ token }}</strong></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Ustaw nowe hasło{% endblock %}
+
+{% block body %}
+<div class="card card-centered" style="max-width: 520px;">
+    <h1>Ustaw nowe hasło</h1>
+    <form method="post" action="{{ url_for('auth.reset_confirm') }}">
+        <div class="form-row">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" value="{{ email }}" required>
+        </div>
+        <div class="form-row">
+            <label for="token">Token</label>
+            <input id="token" name="token" type="text" required>
+        </div>
+        <div class="form-row">
+            <label for="new_password">Nowe hasło</label>
+            <input id="new_password" name="new_password" type="password" required>
+        </div>
+        <button class="btn" type="submit">Zapisz hasło</button>
+    </form>
+</div>
+{% endblock %}

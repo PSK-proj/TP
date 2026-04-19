@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Profil{% endblock %}
+
+{% block body %}
+<div class="card card-centered" style="max-width: 620px;">
+    <h1>Profil</h1>
+    <div class="stats">
+        <div class="stat">
+            <h2>ID użytkownika</h2>
+            <p><strong>{{ user.id }}</strong></p>
+        </div>
+        <div class="stat">
+            <h2>Rola</h2>
+            <p><strong>{{ user.role }}</strong></p>
+        </div>
+    </div>
+    <div class="stat" style="margin-top: 10px;">
+        <h2>Email</h2>
+        <p><strong>{{ user.email }}</strong></p>
+    </div>
+    <p style="margin-top: 14px;">
+        <a href="{{ url_for('tickets.list_tickets') }}">Przejdź do panelu użytkownika</a>
+        {% if user.role == 'admin' %}
+        | <a href="{{ url_for('admin.dashboard') }}">Przejdź do panelu administratora</a>
+        {% endif %}
+    </p>
+</div>
+{% endblock %}

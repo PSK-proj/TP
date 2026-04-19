@@ -4,6 +4,7 @@ __pycache__/
 *.pyo
 .pytest_cache/
 .mypy_cache/
+.coverage*
 
 # Virtual environments
 .venv/
@@ -24,6 +25,7 @@ tmp/
 output/
 
 # Docker volumes / local data
-db_data/
-uploads/
-backups/
+/db_data/
+/uploads/
+/backups/
+/secrets/db_password.txt

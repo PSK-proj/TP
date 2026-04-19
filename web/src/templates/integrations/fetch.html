@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Integracje URL{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Pobierz URL</h1>
+    <form method="post" action="{{ url_for('integrations.fetch_url') }}">
+        <div class="form-row">
+            <label for="target_url">Adres URL</label>
+            <input id="target_url" name="target_url" type="text" value="{{ target_url }}" required>
+        </div>
+        <button class="btn" type="submit">Pobierz</button>
+        <a href="{{ url_for('integrations.integration_logs') }}">Historia</a>
+    </form>
+</div>
+
+{% if target_url %}
+<div class="card">
+    <h2>Wynik</h2>
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>URL</th>
+                <td>{{ target_url }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>{{ status_code if status_code else 'błąd' }}</td>
+            </tr>
+        </tbody>
+    </table>
+    {% if response_snippet %}
+    <div class="stat" style="margin-top: 10px;">
+        <h2>Fragment odpowiedzi</h2>
+        <pre>{{ response_snippet }}</pre>
+    </div>
+    {% endif %}
+    {% if error_text %}
+    <div class="stat" style="margin-top: 10px;">
+        <h2>Błąd</h2>
+        <pre>{{ error_text }}</pre>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
